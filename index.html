@@ -958,7 +958,8 @@
           const label = it.alias
             ? `ALIAS: ${it.alias} (${it.rawText || it.code})`
             : (it.rawText || it.code || "Sin descripción");
-          const qtyInfo = ` | Pedida: ${it.orderedQty} / Recibida: ${it.receivedQty}`;
+          const receivedShown = !it.checked ? 0 : Number(it.receivedQty);
+          const qtyInfo = ` | en remito: ${it.orderedQty} / recibido: ${receivedShown}`;
           lines.push(`${idx + 1}. ${reason} (H${it.page}) ${it.code ? it.code + " - " : ""}${label}${qtyInfo}`);
         });
       }
