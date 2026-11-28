@@ -88,7 +88,8 @@
     input[type="text"],
     input[type="password"],
     input[type="number"],
-    input[type="file"] {
+    input[type="file"],
+    input[type="search"] {
       width: 100%;
       padding: 10px 12px;
       border-radius: 9px;
@@ -101,6 +102,34 @@
     input:focus {
       outline: 2px solid var(--accent);
       border-color: var(--accent-bright);
+    }
+
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: #061811;
+      border: 1px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-input-wrap {
+      flex: 1 1 240px;
+      position: relative;
+    }
+
+    .search-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+      background: var(--accent-dark);
+      border: 1px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .row-actions {
@@ -221,6 +250,11 @@
 
     tr.checked-row {
       background: rgba(16, 185, 129, 0.14);
+    }
+
+    tr.match-row {
+      outline: 1.5px solid #34d399;
+      background: rgba(52, 211, 153, 0.09);
     }
 
     .arrive-btn {
@@ -359,10 +393,19 @@
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <div>
-          <h2 style="margin:0; font-size:1.1rem; color:var(--accent-bright);">Detalle de Renglones, Alias y Control</h2>
-          <div class="hint" style="margin-top:2px;">Cargá o editá los ALIAS para reconocer productos rápido y tocá LLEGÓ para marcar lo recibido.</div>
+          <h2 style="margin:0; font-size:1.1rem; color:var(--accent-bright);">Buscador Detector de Texto, Alias y Control</h2>
+          <div class="hint" style="margin-top:2px;">Escribí cualquier palabra, código, alias o número de hoja para ubicarlo al instante.</div>
         </div>
         <button id="addManualBtn" class="btn-secondary" type="button">+ Agregar renglón manual</button>
+      </div>
+
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <input id="searchInput" type="search" placeholder="Buscar texto detectado, alias, código o hoja (ej: H1, aceite, 402)..." aria-label="Buscador detector de texto" />
+        </div>
+        <span id="searchCount" class="search-tag">0 / 0 visibles</span>
+        <button id="markVisibleBtn" class="btn-primary" type="button" style="padding:8px 12px; font-size:0.84rem;">Marcar visibles LLEGÓ</button>
+        <button id="clearSearchBtn" class="btn-secondary" type="button" style="padding:8px 12px; font-size:0.84rem;">Limpiar</button>
       </div>
 
       <div class="table-wrap">
@@ -428,6 +471,10 @@
     const clearPhotosBtn = document.getElementById("clearPhotosBtn");
     const resetAllBtn = document.getElementById("resetAllBtn");
     const addManualBtn = document.getElementById("addManualBtn");
+    const searchInput = document.getElementById("searchInput");
+    const searchCount = document.getElementById("searchCount");
+    const markVisibleBtn = document.getElementById("markVisibleBtn");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
     const copySummaryBtn = document.getElementById("copySummaryBtn");
     const thumbsBox = document.getElementById("thumbsBox");
     const statusBox = document.getElementById("statusBox");
@@ -440,6 +487,7 @@
     const statDiff = document.getElementById("statDiff");
 
     let selectedFiles = [];
+    let searchQuery = "";
     let aliasMap = loadJson(STORAGE_KEY_ALIAS, {});
     let state = loadJson(STORAGE_KEY_STATE, {
       supplier: "",
@@ -557,6 +605,8 @@
       selectedFiles = [];
       filesInput.value = "";
       thumbsBox.innerHTML = "";
+      searchQuery = "";
+      searchInput.value = "";
       saveState();
       renderItems();
       setStatus("Nuevo remito listo.");
@@ -681,11 +731,67 @@
       renderItems();
     });
 
+    function itemMatchesSearch(item, q) {
+      if (!q) return true;
+      const terms = q.split(/\s+/).filter(Boolean);
+      const haystack = [
+        `h${item.page}`,
+        `hoja ${item.page}`,
+        item.code || "",
+        item.rawText || "",
+        item.alias || "",
+        item.checked ? "llego llegó ok" : "pendiente pend",
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return terms.every((t) => haystack.includes(t));
+    }
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      renderItems();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      renderItems();
+      searchInput.focus();
+    });
+
+    markVisibleBtn.addEventListener("click", () => {
+      let changed = 0;
+      state.items.forEach((it) => {
+        if (itemMatchesSearch(it, searchQuery) && !it.checked) {
+          it.checked = true;
+          if (Number(it.receivedQty) === 0) {
+            it.receivedQty = Number(it.orderedQty) || 1;
+          }
+          changed++;
+        }
+      });
+      if (changed > 0) {
+        saveState();
+        renderItems();
+        setStatus(`Se marcaron ${changed} renglón(es) visibles como LLEGÓ.`);
+      } else {
+        setStatus("No había renglones visibles pendientes para marcar.");
+      }
+    });
+
     function renderItems() {
       itemsBody.innerHTML = "";
+      let visibleCount = 0;
+
       state.items.forEach((item, index) => {
+        const isMatch = itemMatchesSearch(item, searchQuery);
+        if (!isMatch) return;
+        visibleCount++;
+
         const tr = document.createElement("tr");
         if (item.checked) tr.classList.add("checked-row");
+        if (searchQuery) tr.classList.add("match-row");
 
         tr.innerHTML = `
           <td>
@@ -765,6 +871,7 @@
         itemsBody.appendChild(tr);
       });
 
+      searchCount.textContent = `${visibleCount} / ${state.items.length} visibles`;
       renderSummary();
     }
 
