@@ -504,12 +504,12 @@
     let selectedFiles = [];
     let searchQuery = "";
     let aliasMap = loadJson(STORAGE_KEY_ALIAS, {});
-    let state = loadJson(STORAGE_KEY_STATE, {
+    let state = {
       supplier: "",
       remitoNumber: "",
       items: [],
       nextPage: 1,
-    });
+    };
 
     function loadJson(key, fallback) {
       try {
@@ -626,8 +626,7 @@
       setStatus("Fotos limpiadas. Los renglones cargados se conservan.");
     });
 
-    resetAllBtn.addEventListener("click", () => {
-      if (!confirm("¿Limpiar proveedor, número de remito y todos los renglones actuales?")) return;
+    function startFreshRemito() {
       state = { supplier: "", remitoNumber: "", items: [], nextPage: 1 };
       supplierInput.value = "";
       remitoInput.value = "";
@@ -637,9 +636,13 @@
       thumbsBox.innerHTML = "";
       searchQuery = "";
       searchInput.value = "";
-      saveState();
+      localStorage.removeItem(STORAGE_KEY_STATE);
       renderItems();
-      setStatus("Nuevo remito listo.");
+      setStatus("Nuevo remito listo. Tus ALIAS siguen guardados.");
+    }
+
+    resetAllBtn.addEventListener("click", () => {
+      startFreshRemito();
     });
 
     function compressImageToBase64(file, maxWidth = 1400, quality = 0.78) {
@@ -974,8 +977,7 @@
       }
     });
 
-    supplierInput.value = state.supplier || "";
-    remitoInput.value = state.remitoNumber || "";
+    localStorage.removeItem(STORAGE_KEY_STATE);
     initApiKey();
     renderItems();
   </script>
