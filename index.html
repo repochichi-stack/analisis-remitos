@@ -349,6 +349,145 @@
       white-space: pre-wrap;
       color: #d1fae5;
     }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 8px;
+      }
+
+      .card {
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      h1 {
+        font-size: 1.2rem;
+      }
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      input[type="text"],
+      input[type="password"],
+      input[type="number"],
+      input[type="search"],
+      .mini-input,
+      .qty-input {
+        font-size: 16px;
+      }
+
+      .source-buttons button,
+      .row-actions button {
+        flex: 1 1 100%;
+      }
+
+      .search-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-input-wrap {
+        flex: none;
+        width: 100%;
+      }
+
+      .search-tag {
+        text-align: center;
+      }
+
+      .table-wrap {
+        border: none;
+        background: transparent;
+        overflow-x: visible;
+      }
+
+      table,
+      thead,
+      tbody,
+      th,
+      tr,
+      td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: grid;
+        gap: 10px;
+      }
+
+      tr {
+        background: #081c14;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      tr.checked-row {
+        background: rgba(16, 185, 129, 0.16);
+        border-color: var(--accent-bright);
+      }
+
+      td {
+        padding: 0;
+        border: none;
+      }
+
+      td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+
+      td.cell-status {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #163b2c;
+      }
+
+      td.cell-status::before {
+        display: none;
+      }
+
+      .arrive-btn {
+        flex: 1;
+        padding: 9px 12px;
+        font-size: 0.85rem;
+      }
+
+      td.cell-desc,
+      td.cell-alias {
+        grid-column: 1 / -1;
+      }
+
+      .qty-input {
+        width: 100%;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -831,18 +970,19 @@
         if (searchQuery) tr.classList.add("match-row");
 
         tr.innerHTML = `
-          <td>
+          <td class="cell-status">
             <button type="button" class="arrive-btn ${item.checked ? "is-checked" : ""}" aria-pressed="${item.checked}">
               ${item.checked ? "✓ LLEGÓ" : "○ PENDIENTE"}
             </button>
+            <button type="button" class="btn-secondary del-btn" style="padding:6px 10px;" title="Eliminar">✕</button>
           </td>
-          <td>H${item.page}</td>
-          <td><input type="text" class="mini-input code-in" value="${escapeAttr(item.code)}" placeholder="Código" /></td>
-          <td><input type="text" class="mini-input desc-in" value="${escapeAttr(item.rawText)}" placeholder="Descripción del remito" /></td>
-          <td><input type="text" class="mini-input alias-input alias-in" value="${escapeAttr(item.alias)}" placeholder="Escribir ALIAS..." /></td>
-          <td><input type="number" min="0" step="any" class="qty-input ord-in" value="${item.orderedQty}" /></td>
-          <td><input type="number" min="0" step="any" class="qty-input rec-in" value="${item.receivedQty}" /></td>
-          <td><button type="button" class="btn-secondary del-btn" style="padding:5px 8px;" title="Eliminar">✕</button></td>
+          <td data-label="Hoja"><input type="text" class="mini-input" value="H${item.page}" readonly style="width:68px; text-align:center;" /></td>
+          <td data-label="Código"><input type="text" class="mini-input code-in" value="${escapeAttr(item.code)}" placeholder="Código" /></td>
+          <td data-label="Descripción" class="cell-desc"><input type="text" class="mini-input desc-in" value="${escapeAttr(item.rawText)}" placeholder="Descripción del remito" /></td>
+          <td data-label="ALIAS" class="cell-alias"><input type="text" class="mini-input alias-input alias-in" value="${escapeAttr(item.alias)}" placeholder="Escribir ALIAS..." /></td>
+          <td data-label="Pedida"><input type="number" min="0" step="any" class="qty-input ord-in" value="${item.orderedQty}" /></td>
+          <td data-label="Recibida"><input type="number" min="0" step="any" class="qty-input rec-in" value="${item.receivedQty}" /></td>
+          <td class="cell-del-desktop" style="display:none;"></td>
         `;
 
         const arriveBtn = tr.querySelector(".arrive-btn");
