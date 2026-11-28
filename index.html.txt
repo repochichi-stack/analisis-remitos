@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remitos OCR — Desde Cero</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.2rem; }
+    input, button {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    input {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    button {
+      border: 0;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .log {
+      background: #090d16;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid #334155;
+    }
+    th { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Remitos OCR — Base Limpia</h1>
+    <input id="fileInput" type="file" accept="image/*" capture="environment" />
+    <button id="runBtn" type="button">ANALIZAR HOJA</button>
+    <div id="logBox" class="log">Listo. Elegí una foto de remito sin editar.</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Descripción</th>
+          <th>Cant.</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const runBtn = document.getElementById("runBtn");
+    const logBox = document.getElementById("logBox");
+    const tbody = document.getElementById("tbody");
+
+    function setLog(text) {
+      logBox.textContent = text;
+    }
+
+    function readAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("No se pudo leer la imagen"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    runBtn.addEventListener("click", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) {
+        setLog("Primero elegí una foto.");
+        return;
+      }
+
+      runBtn.disabled = true;
+      tbody.innerHTML = "";
+      setLog("Leyendo archivo...");
+
+      try {
+        const imageBase64 = await readAsDataUrl(file);
+        setLog("Enviando a /api/ocr...");
+
+        const res = await fetch("/api/ocr", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64,
+            mimeType: file.type || "image/jpeg",
+            pageNumber: 1,
+          }),
+        });
+
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Respuesta no JSON (HTTP ${res.status}): ${rawText.slice(0, 180)}`);
+        }
+
+        if (!res.ok) {
+          throw new Error(data.error || `Error HTTP ${res.status}`);
+        }
+
+        const items = Array.isArray(data.items) ? data.items : [];
+        items.forEach((it) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${it.code || ""}</td>
+            <td>${it.rawText || ""}</td>
+            <td>${it.qty ?? 1}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        setLog(`Listo: ${items.length} renglón(es) detectado(s).`);
+      } catch (err) {
+        setLog(`Error: ${err.message}`);
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
