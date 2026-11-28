@@ -63,16 +63,6 @@
       color: var(--accent-bright);
     }
 
-    .badge {
-      background: var(--accent-dark);
-      color: var(--accent-bright);
-      border: 1px solid var(--accent);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -127,7 +117,7 @@
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.06s ease, background 0.15s ease;
+      transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
     button:active { transform: scale(0.99); }
@@ -210,7 +200,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 720px;
+      min-width: 760px;
       font-size: 0.88rem;
     }
 
@@ -230,24 +220,46 @@
     }
 
     tr.checked-row {
-      background: rgba(16, 185, 129, 0.11);
+      background: rgba(16, 185, 129, 0.14);
     }
 
-    .chk-big {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--accent-bright);
-      cursor: pointer;
+    .arrive-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: #091d15;
+      color: #a7f3d0;
+      border: 1.5px solid #2b6b51;
+      white-space: nowrap;
+    }
+
+    .arrive-btn.is-checked {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #032217;
+      border-color: #6ee7b7;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
     }
 
     .mini-input {
       width: 100%;
-      padding: 6px 8px;
+      padding: 7px 9px;
       border-radius: 7px;
       border: 1px solid #1e4d3a;
       background: var(--panel);
       color: var(--text);
       font-size: 0.85rem;
+    }
+
+    .alias-input {
+      border-color: #10b981;
+      background: #082117;
+      font-weight: 600;
     }
 
     .qty-input {
@@ -303,7 +315,6 @@
     <div class="card">
       <div class="header-top">
         <h1>ANALISIS DE REMITOS</h1>
-        <span class="badge">VERDE · MULTIHOJA · ALIAS</span>
       </div>
 
       <div class="grid-3">
@@ -316,12 +327,12 @@
           <input id="remitoInput" type="text" placeholder="Ej: 0004-00012890" />
         </div>
         <div>
-          <label for="apiKeyInput">API Key (se guarda 1 sola vez)</label>
+          <label for="apiKeyInput">APIES (se guarda 1 sola vez)</label>
           <div style="display:flex; gap:6px;">
             <input id="apiKeyInput" type="password" placeholder="Guardada en este navegador" />
             <button id="saveKeyBtn" class="btn-secondary" type="button">Guardar</button>
           </div>
-          <div id="keyStatus" class="hint">Usando clave configurada en Vercel o guardada localmente.</div>
+          <div id="keyStatus" class="hint">Usando APIES configurada en Vercel o guardada acá.</div>
         </div>
       </div>
 
@@ -347,7 +358,10 @@
 
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-        <h2 style="margin:0; font-size:1.1rem; color:var(--accent-bright);">Detalle de Renglones y Control</h2>
+        <div>
+          <h2 style="margin:0; font-size:1.1rem; color:var(--accent-bright);">Detalle de Renglones, Alias y Control</h2>
+          <div class="hint" style="margin-top:2px;">Cargá o editá los ALIAS para reconocer productos rápido y tocá LLEGÓ para marcar lo recibido.</div>
+        </div>
         <button id="addManualBtn" class="btn-secondary" type="button">+ Agregar renglón manual</button>
       </div>
 
@@ -355,14 +369,14 @@
         <table>
           <thead>
             <tr>
-              <th style="width:52px; text-align:center;">Llegó</th>
-              <th style="width:62px;">Hoja</th>
-              <th style="width:110px;">Código</th>
+              <th style="width:108px;">Estado</th>
+              <th style="width:58px;">Hoja</th>
+              <th style="width:105px;">Código</th>
               <th>Descripción (Remito)</th>
-              <th>Alias</th>
+              <th>ALIAS</th>
               <th style="width:82px;">Pedida</th>
               <th style="width:88px;">Recibida</th>
-              <th style="width:54px;"></th>
+              <th style="width:52px;"></th>
             </tr>
           </thead>
           <tbody id="itemsBody"></tbody>
@@ -383,11 +397,11 @@
         </div>
         <div class="stat">
           <div id="statChecked" class="num">0</div>
-          <div class="lbl">Tildados (llegaron)</div>
+          <div class="lbl">Llegaron</div>
         </div>
         <div class="stat">
           <div id="statPending" class="num">0</div>
-          <div class="lbl">Sin tildar / pendientes</div>
+          <div class="lbl">Pendientes</div>
         </div>
         <div class="stat">
           <div id="statDiff" class="num">0</div>
@@ -488,7 +502,7 @@
       const saved = localStorage.getItem(STORAGE_KEY_API) || "";
       if (saved) {
         apiKeyInput.value = saved;
-        keyStatus.textContent = "API Key guardada en este navegador (no hace falta cargarla de nuevo).";
+        keyStatus.textContent = "APIES guardada en este navegador (no hace falta cargarla de nuevo).";
       } else {
         keyStatus.textContent = "Opcional si ya está configurada en Vercel; si la guardás acá queda fija.";
       }
@@ -498,11 +512,11 @@
       const val = apiKeyInput.value.trim();
       if (!val) {
         localStorage.removeItem(STORAGE_KEY_API);
-        keyStatus.textContent = "API Key local borrada. Se usará la de Vercel.";
+        keyStatus.textContent = "APIES local borrada. Se usará la de Vercel.";
         return;
       }
       localStorage.setItem(STORAGE_KEY_API, val);
-      keyStatus.textContent = "API Key guardada para próximas sesiones.";
+      keyStatus.textContent = "APIES guardada para próximas sesiones.";
     });
 
     function renderThumbs() {
@@ -644,7 +658,7 @@
         thumbsBox.innerHTML = "";
         saveState();
         renderItems();
-        setStatus(`Listo: se agregaron ${addedCount} renglón(es). Tildá lo que llegó y revisá cantidades.`);
+        setStatus(`Listo: se agregaron ${addedCount} renglón(es). Tocá LLEGÓ en lo que recibiste y revisá cantidades.`);
       } catch (err) {
         setStatus(`Error: ${err.message}`);
       } finally {
@@ -674,19 +688,21 @@
         if (item.checked) tr.classList.add("checked-row");
 
         tr.innerHTML = `
-          <td style="text-align:center;">
-            <input type="checkbox" class="chk-big" ${item.checked ? "checked" : ""} aria-label="Llegó" />
+          <td>
+            <button type="button" class="arrive-btn ${item.checked ? "is-checked" : ""}" aria-pressed="${item.checked}">
+              ${item.checked ? "✓ LLEGÓ" : "○ PENDIENTE"}
+            </button>
           </td>
           <td>H${item.page}</td>
           <td><input type="text" class="mini-input code-in" value="${escapeAttr(item.code)}" placeholder="Código" /></td>
           <td><input type="text" class="mini-input desc-in" value="${escapeAttr(item.rawText)}" placeholder="Descripción del remito" /></td>
-          <td><input type="text" class="mini-input alias-in" value="${escapeAttr(item.alias)}" placeholder="Alias / nombre propio" /></td>
+          <td><input type="text" class="mini-input alias-input alias-in" value="${escapeAttr(item.alias)}" placeholder="Escribir ALIAS..." /></td>
           <td><input type="number" min="0" step="any" class="qty-input ord-in" value="${item.orderedQty}" /></td>
           <td><input type="number" min="0" step="any" class="qty-input rec-in" value="${item.receivedQty}" /></td>
           <td><button type="button" class="btn-secondary del-btn" style="padding:5px 8px;" title="Eliminar">✕</button></td>
         `;
 
-        const chk = tr.querySelector(".chk-big");
+        const arriveBtn = tr.querySelector(".arrive-btn");
         const codeIn = tr.querySelector(".code-in");
         const descIn = tr.querySelector(".desc-in");
         const aliasIn = tr.querySelector(".alias-in");
@@ -694,12 +710,15 @@
         const recIn = tr.querySelector(".rec-in");
         const delBtn = tr.querySelector(".del-btn");
 
-        chk.addEventListener("change", () => {
-          item.checked = chk.checked;
-          if (chk.checked && Number(recIn.value) === 0) {
+        arriveBtn.addEventListener("click", () => {
+          item.checked = !item.checked;
+          if (item.checked && Number(recIn.value) === 0) {
             item.receivedQty = Number(ordIn.value) || 1;
             recIn.value = item.receivedQty;
           }
+          arriveBtn.classList.toggle("is-checked", item.checked);
+          arriveBtn.setAttribute("aria-pressed", String(item.checked));
+          arriveBtn.textContent = item.checked ? "✓ LLEGÓ" : "○ PENDIENTE";
           tr.classList.toggle("checked-row", item.checked);
           saveState();
         });
@@ -779,13 +798,13 @@
       const lines = [
         `ANALISIS DE REMITOS`,
         `Proveedor: ${sup} | Remito: ${rem}`,
-        `Total renglones: ${total} | Llegaron (tildados): ${checkedCount} | Pendientes: ${pendingCount} | Diferencias cant.: ${diffs.length}`,
+        `Total renglones: ${total} | Llegaron: ${checkedCount} | Pendientes: ${pendingCount} | Diferencias cant.: ${diffs.length}`,
         `----------------------------------------`,
       ];
 
       state.items.forEach((it, idx) => {
-        const mark = it.checked ? "[OK]" : "[PEND]";
-        const label = it.alias ? `${it.alias} (${it.rawText || it.code})` : (it.rawText || it.code || "Sin descripción");
+        const mark = it.checked ? "[LLEGÓ]" : "[PEND]";
+        const label = it.alias ? `ALIAS: ${it.alias} (${it.rawText || it.code})` : (it.rawText || it.code || "Sin descripción");
         const diffNote = Number(it.orderedQty) !== Number(it.receivedQty)
           ? ` | Pedida: ${it.orderedQty} / Recibida: ${it.receivedQty}`
           : ` | Cant: ${it.receivedQty}`;
