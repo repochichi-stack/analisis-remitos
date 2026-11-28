@@ -104,6 +104,13 @@
       border-color: var(--accent-bright);
     }
 
+    .source-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     .search-bar {
       display: flex;
       flex-wrap: wrap;
@@ -372,9 +379,14 @@
 
       <div class="grid-2" style="margin-top: 14px;">
         <div>
-          <label for="filesInput">Fotos o Galería (una o varias hojas)</label>
-          <input id="filesInput" type="file" accept="image/*" multiple />
-          <div class="hint">Podés seleccionar varias imágenes de la galería o sacar fotos y sumar hojas.</div>
+          <label>Cargar imágenes (Cámara o Galería)</label>
+          <div class="source-buttons">
+            <button id="cameraBtn" class="btn-secondary" type="button">Sacar foto (Cámara)</button>
+            <button id="galleryBtn" class="btn-secondary" type="button">Subir de Galería</button>
+          </div>
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+          <input id="galleryInput" type="file" accept="image/*" multiple style="display:none;" />
+          <div class="hint">Podés sacar fotos con la cámara o elegir una o varias imágenes desde la galería.</div>
         </div>
         <div>
           <label>Acciones de lectura</label>
@@ -466,7 +478,10 @@
     const apiKeyInput = document.getElementById("apiKeyInput");
     const saveKeyBtn = document.getElementById("saveKeyBtn");
     const keyStatus = document.getElementById("keyStatus");
-    const filesInput = document.getElementById("filesInput");
+    const cameraBtn = document.getElementById("cameraBtn");
+    const galleryBtn = document.getElementById("galleryBtn");
+    const cameraInput = document.getElementById("cameraInput");
+    const galleryInput = document.getElementById("galleryInput");
     const analyzeBtn = document.getElementById("analyzeBtn");
     const clearPhotosBtn = document.getElementById("clearPhotosBtn");
     const resetAllBtn = document.getElementById("resetAllBtn");
@@ -581,18 +596,32 @@
       });
     }
 
-    filesInput.addEventListener("change", () => {
-      const incoming = Array.from(filesInput.files || []);
+    function addFilesToQueue(fileList) {
+      const incoming = Array.from(fileList || []);
       if (incoming.length) {
         selectedFiles = selectedFiles.concat(incoming);
         renderThumbs();
         setStatus(`${selectedFiles.length} imagen(es) lista(s) para analizar.`);
       }
+    }
+
+    cameraBtn.addEventListener("click", () => {
+      cameraInput.value = "";
+      cameraInput.click();
     });
+
+    galleryBtn.addEventListener("click", () => {
+      galleryInput.value = "";
+      galleryInput.click();
+    });
+
+    cameraInput.addEventListener("change", () => addFilesToQueue(cameraInput.files));
+    galleryInput.addEventListener("change", () => addFilesToQueue(galleryInput.files));
 
     clearPhotosBtn.addEventListener("click", () => {
       selectedFiles = [];
-      filesInput.value = "";
+      cameraInput.value = "";
+      galleryInput.value = "";
       thumbsBox.innerHTML = "";
       setStatus("Fotos limpiadas. Los renglones cargados se conservan.");
     });
@@ -603,7 +632,8 @@
       supplierInput.value = "";
       remitoInput.value = "";
       selectedFiles = [];
-      filesInput.value = "";
+      cameraInput.value = "";
+      galleryInput.value = "";
       thumbsBox.innerHTML = "";
       searchQuery = "";
       searchInput.value = "";
@@ -642,7 +672,7 @@
 
     analyzeBtn.addEventListener("click", async () => {
       if (!selectedFiles.length) {
-        setStatus("Seleccioná al menos una foto o imagen de remito.");
+        setStatus("Sacá una foto o elegí imágenes desde la galería.");
         return;
       }
 
@@ -704,7 +734,8 @@
 
         state.nextPage += selectedFiles.length;
         selectedFiles = [];
-        filesInput.value = "";
+        cameraInput.value = "";
+        galleryInput.value = "";
         thumbsBox.innerHTML = "";
         saveState();
         renderItems();
