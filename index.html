@@ -3,160 +3,824 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Remitos OCR — Desde Cero</title>
+  <title>ANALISIS DE REMITOS</title>
   <style>
+    :root {
+      --bg: #071610;
+      --panel: #0d241b;
+      --panel-2: #123125;
+      --border: #1f513d;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --accent-dark: #064e3b;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 16px;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0d2b1f 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
     }
-    .wrap {
-      max-width: 720px;
+
+    .app {
+      max-width: 980px;
       margin: 0 auto;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 16px;
       display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      color: var(--accent-bright);
+    }
+
+    .badge {
+      background: var(--accent-dark);
+      color: var(--accent-bright);
+      border: 1px solid var(--accent);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
-    h1 { margin: 0; font-size: 1.2rem; }
-    input, button {
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="file"] {
       width: 100%;
-      padding: 11px;
-      border-radius: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
       font-size: 0.95rem;
     }
-    input {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent-bright);
     }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
     button {
-      border: 0;
-      background: #38bdf8;
-      color: #082f49;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.06s ease, background 0.15s ease;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .log {
-      background: #090d16;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 0.88rem;
+
+    button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #032217;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-bright);
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-bright);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #a7f3d0;
+      margin-top: 5px;
+      opacity: 0.88;
+    }
+
+    .status-box {
+      background: #04100b;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-bright);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.9rem;
       white-space: pre-wrap;
-      word-break: break-word;
     }
+
+    .thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .thumb-item {
+      position: relative;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      width: 96px;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #05120d;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      min-width: 720px;
+      font-size: 0.88rem;
     }
+
     th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #163b2c;
       text-align: left;
-      padding: 8px 6px;
-      border-bottom: 1px solid #334155;
+      vertical-align: middle;
     }
-    th { color: #94a3b8; }
+
+    th {
+      background: var(--panel-2);
+      color: var(--accent-bright);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr.checked-row {
+      background: rgba(16, 185, 129, 0.11);
+    }
+
+    .chk-big {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent-bright);
+      cursor: pointer;
+    }
+
+    .mini-input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #1e4d3a;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .qty-input {
+      width: 72px;
+      padding: 6px;
+      border-radius: 7px;
+      border: 1px solid #1e4d3a;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+    }
+
+    .stat .num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+    }
+
+    .stat .lbl {
+      font-size: 0.78rem;
+      color: #a7f3d0;
+    }
+
+    .resumen-text {
+      background: #04100b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      color: #d1fae5;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Remitos OCR — Base Limpia</h1>
-    <input id="fileInput" type="file" accept="image/*" capture="environment" />
-    <button id="runBtn" type="button">ANALIZAR HOJA</button>
-    <div id="logBox" class="log">Listo. Elegí una foto de remito sin editar.</div>
-    <table>
-      <thead>
-        <tr>
-          <th>Código</th>
-          <th>Descripción</th>
-          <th>Cant.</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
+  <div class="app">
+    <div class="card">
+      <div class="header-top">
+        <h1>ANALISIS DE REMITOS</h1>
+        <span class="badge">VERDE · MULTIHOJA · ALIAS</span>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="supplierInput">Proveedor</label>
+          <input id="supplierInput" type="text" placeholder="Ej: YPF / Distribuidora..." />
+        </div>
+        <div>
+          <label for="remitoInput">Nro. de Remito</label>
+          <input id="remitoInput" type="text" placeholder="Ej: 0004-00012890" />
+        </div>
+        <div>
+          <label for="apiKeyInput">API Key (se guarda 1 sola vez)</label>
+          <div style="display:flex; gap:6px;">
+            <input id="apiKeyInput" type="password" placeholder="Guardada en este navegador" />
+            <button id="saveKeyBtn" class="btn-secondary" type="button">Guardar</button>
+          </div>
+          <div id="keyStatus" class="hint">Usando clave configurada en Vercel o guardada localmente.</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 14px;">
+        <div>
+          <label for="filesInput">Fotos o Galería (una o varias hojas)</label>
+          <input id="filesInput" type="file" accept="image/*" multiple />
+          <div class="hint">Podés seleccionar varias imágenes de la galería o sacar fotos y sumar hojas.</div>
+        </div>
+        <div>
+          <label>Acciones de lectura</label>
+          <div class="row-actions" style="margin-top: 0;">
+            <button id="analyzeBtn" class="btn-primary" type="button">ANALIZAR HOJAS</button>
+            <button id="clearPhotosBtn" class="btn-secondary" type="button">Limpiar fotos</button>
+            <button id="resetAllBtn" class="btn-danger" type="button">Nuevo remito</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="thumbsBox" class="thumbs"></div>
+      <div id="statusBox" class="status-box" style="margin-top: 12px;">Listo para analizar remitos.</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.1rem; color:var(--accent-bright);">Detalle de Renglones y Control</h2>
+        <button id="addManualBtn" class="btn-secondary" type="button">+ Agregar renglón manual</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52px; text-align:center;">Llegó</th>
+              <th style="width:62px;">Hoja</th>
+              <th style="width:110px;">Código</th>
+              <th>Descripción (Remito)</th>
+              <th>Alias</th>
+              <th style="width:82px;">Pedida</th>
+              <th style="width:88px;">Recibida</th>
+              <th style="width:54px;"></th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.1rem; color:var(--accent-bright);">Resumen Final</h2>
+        <button id="copySummaryBtn" class="btn-primary" type="button">Copiar Resumen</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat">
+          <div id="statTotal" class="num">0</div>
+          <div class="lbl">Renglones totales</div>
+        </div>
+        <div class="stat">
+          <div id="statChecked" class="num">0</div>
+          <div class="lbl">Tildados (llegaron)</div>
+        </div>
+        <div class="stat">
+          <div id="statPending" class="num">0</div>
+          <div class="lbl">Sin tildar / pendientes</div>
+        </div>
+        <div class="stat">
+          <div id="statDiff" class="num">0</div>
+          <div class="lbl">Diferencia de cantidad</div>
+        </div>
+      </div>
+
+      <div id="summaryBox" class="resumen-text">Cargá un remito para ver el resumen final.</div>
+    </div>
   </div>
 
   <script>
-    const fileInput = document.getElementById("fileInput");
-    const runBtn = document.getElementById("runBtn");
-    const logBox = document.getElementById("logBox");
-    const tbody = document.getElementById("tbody");
+    const STORAGE_KEY_API = "remitos_gemini_api_key_v1";
+    const STORAGE_KEY_ALIAS = "remitos_alias_map_v1";
+    const STORAGE_KEY_STATE = "remitos_current_state_v1";
 
-    function setLog(text) {
-      logBox.textContent = text;
+    const supplierInput = document.getElementById("supplierInput");
+    const remitoInput = document.getElementById("remitoInput");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const keyStatus = document.getElementById("keyStatus");
+    const filesInput = document.getElementById("filesInput");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const clearPhotosBtn = document.getElementById("clearPhotosBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+    const addManualBtn = document.getElementById("addManualBtn");
+    const copySummaryBtn = document.getElementById("copySummaryBtn");
+    const thumbsBox = document.getElementById("thumbsBox");
+    const statusBox = document.getElementById("statusBox");
+    const itemsBody = document.getElementById("itemsBody");
+    const summaryBox = document.getElementById("summaryBox");
+
+    const statTotal = document.getElementById("statTotal");
+    const statChecked = document.getElementById("statChecked");
+    const statPending = document.getElementById("statPending");
+    const statDiff = document.getElementById("statDiff");
+
+    let selectedFiles = [];
+    let aliasMap = loadJson(STORAGE_KEY_ALIAS, {});
+    let state = loadJson(STORAGE_KEY_STATE, {
+      supplier: "",
+      remitoNumber: "",
+      items: [],
+      nextPage: 1,
+    });
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
     }
 
-    function readAsDataUrl(file) {
+    function saveState() {
+      state.supplier = supplierInput.value.trim();
+      state.remitoNumber = remitoInput.value.trim();
+      localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
+      renderSummary();
+    }
+
+    function saveAliases() {
+      localStorage.setItem(STORAGE_KEY_ALIAS, JSON.stringify(aliasMap));
+    }
+
+    function aliasKey(rawText, code) {
+      const sup = (supplierInput.value || "").trim().toLowerCase();
+      const base = (rawText || code || "").trim().toLowerCase();
+      return `${sup}::${base}`;
+    }
+
+    function lookupAlias(rawText, code) {
+      const exact = aliasMap[aliasKey(rawText, code)];
+      if (exact) return exact;
+      const fallback = aliasMap[`::${(rawText || code || "").trim().toLowerCase()}`];
+      return fallback || "";
+    }
+
+    function storeAlias(rawText, code, aliasValue) {
+      const cleanAlias = (aliasValue || "").trim();
+      const base = (rawText || code || "").trim().toLowerCase();
+      if (!base) return;
+      if (cleanAlias) {
+        aliasMap[aliasKey(rawText, code)] = cleanAlias;
+        aliasMap[`::${base}`] = cleanAlias;
+      } else {
+        delete aliasMap[aliasKey(rawText, code)];
+      }
+      saveAliases();
+    }
+
+    function setStatus(msg) {
+      statusBox.textContent = msg;
+    }
+
+    function initApiKey() {
+      const saved = localStorage.getItem(STORAGE_KEY_API) || "";
+      if (saved) {
+        apiKeyInput.value = saved;
+        keyStatus.textContent = "API Key guardada en este navegador (no hace falta cargarla de nuevo).";
+      } else {
+        keyStatus.textContent = "Opcional si ya está configurada en Vercel; si la guardás acá queda fija.";
+      }
+    }
+
+    saveKeyBtn.addEventListener("click", () => {
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        localStorage.removeItem(STORAGE_KEY_API);
+        keyStatus.textContent = "API Key local borrada. Se usará la de Vercel.";
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_API, val);
+      keyStatus.textContent = "API Key guardada para próximas sesiones.";
+    });
+
+    function renderThumbs() {
+      thumbsBox.innerHTML = "";
+      selectedFiles.forEach((file, idx) => {
+        const div = document.createElement("div");
+        div.className = "thumb-item";
+        const url = URL.createObjectURL(file);
+        div.innerHTML = `
+          <img src="${url}" alt="Hoja ${idx + 1}" />
+          <div>Hoja ${state.nextPage + idx}</div>
+        `;
+        thumbsBox.appendChild(div);
+      });
+    }
+
+    filesInput.addEventListener("change", () => {
+      const incoming = Array.from(filesInput.files || []);
+      if (incoming.length) {
+        selectedFiles = selectedFiles.concat(incoming);
+        renderThumbs();
+        setStatus(`${selectedFiles.length} imagen(es) lista(s) para analizar.`);
+      }
+    });
+
+    clearPhotosBtn.addEventListener("click", () => {
+      selectedFiles = [];
+      filesInput.value = "";
+      thumbsBox.innerHTML = "";
+      setStatus("Fotos limpiadas. Los renglones cargados se conservan.");
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      if (!confirm("¿Limpiar proveedor, número de remito y todos los renglones actuales?")) return;
+      state = { supplier: "", remitoNumber: "", items: [], nextPage: 1 };
+      supplierInput.value = "";
+      remitoInput.value = "";
+      selectedFiles = [];
+      filesInput.value = "";
+      thumbsBox.innerHTML = "";
+      saveState();
+      renderItems();
+      setStatus("Nuevo remito listo.");
+    });
+
+    function compressImageToBase64(file, maxWidth = 1400, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error("No se pudo leer la imagen"));
+        reader.onerror = () => reject(new Error("Error al leer imagen"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Formato de imagen no válido"));
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({ imageBase64: dataUrl, mimeType: "image/jpeg" });
+          };
+          img.src = reader.result;
+        };
         reader.readAsDataURL(file);
       });
     }
 
-    runBtn.addEventListener("click", async () => {
-      const file = fileInput.files?.[0];
-      if (!file) {
-        setLog("Primero elegí una foto.");
+    analyzeBtn.addEventListener("click", async () => {
+      if (!selectedFiles.length) {
+        setStatus("Seleccioná al menos una foto o imagen de remito.");
         return;
       }
 
-      runBtn.disabled = true;
-      tbody.innerHTML = "";
-      setLog("Leyendo archivo...");
+      analyzeBtn.disabled = true;
+      const localKey = (localStorage.getItem(STORAGE_KEY_API) || apiKeyInput.value || "").trim();
+      let addedCount = 0;
 
       try {
-        const imageBase64 = await readAsDataUrl(file);
-        setLog("Enviando a /api/ocr...");
+        for (let i = 0; i < selectedFiles.length; i++) {
+          const pageNum = state.nextPage + i;
+          setStatus(`Comprimiendo y analizando Hoja ${pageNum} (${i + 1} de ${selectedFiles.length})...`);
 
-        const res = await fetch("/api/ocr", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+          const { imageBase64, mimeType } = await compressImageToBase64(selectedFiles[i]);
+          const payload = {
             imageBase64,
-            mimeType: file.type || "image/jpeg",
-            pageNumber: 1,
-          }),
-        });
+            mimeType,
+            pageNumber: pageNum,
+          };
+          if (localKey) payload.apiKey = localKey;
 
-        const rawText = await res.text();
-        let data = {};
-        try {
-          data = JSON.parse(rawText);
-        } catch {
-          throw new Error(`Respuesta no JSON (HTTP ${res.status}): ${rawText.slice(0, 180)}`);
+          const res = await fetch("/api/ocr", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const rawText = await res.text();
+          let data = {};
+          try {
+            data = JSON.parse(rawText);
+          } catch {
+            throw new Error(`Respuesta no JSON en Hoja ${pageNum} (HTTP ${res.status}): ${rawText.slice(0, 160)}`);
+          }
+
+          if (!res.ok) {
+            throw new Error(data.error || `Error HTTP ${res.status} en Hoja ${pageNum}`);
+          }
+
+          const rows = Array.isArray(data.items) ? data.items : [];
+          rows.forEach((r) => {
+            const rawDesc = r.rawText || "";
+            const code = r.code || "";
+            const qty = Number(r.qty) > 0 ? Number(r.qty) : 1;
+            const savedAlias = lookupAlias(rawDesc, code);
+
+            state.items.push({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              page: pageNum,
+              code,
+              rawText: rawDesc,
+              alias: savedAlias,
+              orderedQty: qty,
+              receivedQty: qty,
+              checked: false,
+            });
+            addedCount++;
+          });
         }
 
-        if (!res.ok) {
-          throw new Error(data.error || `Error HTTP ${res.status}`);
-        }
-
-        const items = Array.isArray(data.items) ? data.items : [];
-        items.forEach((it) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${it.code || ""}</td>
-            <td>${it.rawText || ""}</td>
-            <td>${it.qty ?? 1}</td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        setLog(`Listo: ${items.length} renglón(es) detectado(s).`);
+        state.nextPage += selectedFiles.length;
+        selectedFiles = [];
+        filesInput.value = "";
+        thumbsBox.innerHTML = "";
+        saveState();
+        renderItems();
+        setStatus(`Listo: se agregaron ${addedCount} renglón(es). Tildá lo que llegó y revisá cantidades.`);
       } catch (err) {
-        setLog(`Error: ${err.message}`);
+        setStatus(`Error: ${err.message}`);
       } finally {
-        runBtn.disabled = false;
+        analyzeBtn.disabled = false;
       }
     });
+
+    addManualBtn.addEventListener("click", () => {
+      state.items.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        page: state.nextPage,
+        code: "",
+        rawText: "",
+        alias: "",
+        orderedQty: 1,
+        receivedQty: 1,
+        checked: false,
+      });
+      saveState();
+      renderItems();
+    });
+
+    function renderItems() {
+      itemsBody.innerHTML = "";
+      state.items.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        if (item.checked) tr.classList.add("checked-row");
+
+        tr.innerHTML = `
+          <td style="text-align:center;">
+            <input type="checkbox" class="chk-big" ${item.checked ? "checked" : ""} aria-label="Llegó" />
+          </td>
+          <td>H${item.page}</td>
+          <td><input type="text" class="mini-input code-in" value="${escapeAttr(item.code)}" placeholder="Código" /></td>
+          <td><input type="text" class="mini-input desc-in" value="${escapeAttr(item.rawText)}" placeholder="Descripción del remito" /></td>
+          <td><input type="text" class="mini-input alias-in" value="${escapeAttr(item.alias)}" placeholder="Alias / nombre propio" /></td>
+          <td><input type="number" min="0" step="any" class="qty-input ord-in" value="${item.orderedQty}" /></td>
+          <td><input type="number" min="0" step="any" class="qty-input rec-in" value="${item.receivedQty}" /></td>
+          <td><button type="button" class="btn-secondary del-btn" style="padding:5px 8px;" title="Eliminar">✕</button></td>
+        `;
+
+        const chk = tr.querySelector(".chk-big");
+        const codeIn = tr.querySelector(".code-in");
+        const descIn = tr.querySelector(".desc-in");
+        const aliasIn = tr.querySelector(".alias-in");
+        const ordIn = tr.querySelector(".ord-in");
+        const recIn = tr.querySelector(".rec-in");
+        const delBtn = tr.querySelector(".del-btn");
+
+        chk.addEventListener("change", () => {
+          item.checked = chk.checked;
+          if (chk.checked && Number(recIn.value) === 0) {
+            item.receivedQty = Number(ordIn.value) || 1;
+            recIn.value = item.receivedQty;
+          }
+          tr.classList.toggle("checked-row", item.checked);
+          saveState();
+        });
+
+        codeIn.addEventListener("input", () => {
+          item.code = codeIn.value;
+          saveState();
+        });
+
+        descIn.addEventListener("input", () => {
+          item.rawText = descIn.value;
+          if (!item.alias) {
+            const found = lookupAlias(item.rawText, item.code);
+            if (found) {
+              item.alias = found;
+              aliasIn.value = found;
+            }
+          }
+          saveState();
+        });
+
+        aliasIn.addEventListener("input", () => {
+          item.alias = aliasIn.value;
+          storeAlias(item.rawText, item.code, item.alias);
+          saveState();
+        });
+
+        ordIn.addEventListener("input", () => {
+          item.orderedQty = Math.max(0, Number(ordIn.value) || 0);
+          saveState();
+        });
+
+        recIn.addEventListener("input", () => {
+          item.receivedQty = Math.max(0, Number(recIn.value) || 0);
+          saveState();
+        });
+
+        delBtn.addEventListener("click", () => {
+          state.items.splice(index, 1);
+          saveState();
+          renderItems();
+        });
+
+        itemsBody.appendChild(tr);
+      });
+
+      renderSummary();
+    }
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderSummary() {
+      const total = state.items.length;
+      const checkedCount = state.items.filter((i) => i.checked).length;
+      const pendingCount = total - checkedCount;
+      const diffs = state.items.filter((i) => Number(i.orderedQty) !== Number(i.receivedQty));
+
+      statTotal.textContent = total;
+      statChecked.textContent = checkedCount;
+      statPending.textContent = pendingCount;
+      statDiff.textContent = diffs.length;
+
+      if (!total) {
+        summaryBox.textContent = "Cargá un remito para ver el resumen final.";
+        return;
+      }
+
+      const sup = supplierInput.value.trim() || "(Sin proveedor)";
+      const rem = remitoInput.value.trim() || "(Sin número)";
+
+      const lines = [
+        `ANALISIS DE REMITOS`,
+        `Proveedor: ${sup} | Remito: ${rem}`,
+        `Total renglones: ${total} | Llegaron (tildados): ${checkedCount} | Pendientes: ${pendingCount} | Diferencias cant.: ${diffs.length}`,
+        `----------------------------------------`,
+      ];
+
+      state.items.forEach((it, idx) => {
+        const mark = it.checked ? "[OK]" : "[PEND]";
+        const label = it.alias ? `${it.alias} (${it.rawText || it.code})` : (it.rawText || it.code || "Sin descripción");
+        const diffNote = Number(it.orderedQty) !== Number(it.receivedQty)
+          ? ` | Pedida: ${it.orderedQty} / Recibida: ${it.receivedQty}`
+          : ` | Cant: ${it.receivedQty}`;
+        lines.push(`${idx + 1}. ${mark} ${it.code ? it.code + " - " : ""}${label}${diffNote}`);
+      });
+
+      summaryBox.textContent = lines.join("\n");
+    }
+
+    supplierInput.addEventListener("input", () => {
+      saveState();
+      state.items.forEach((it) => {
+        if (!it.alias) {
+          const found = lookupAlias(it.rawText, it.code);
+          if (found) it.alias = found;
+        }
+      });
+      renderItems();
+    });
+
+    remitoInput.addEventListener("input", saveState);
+
+    copySummaryBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(summaryBox.textContent);
+        setStatus("Resumen copiado al portapapeles.");
+      } catch {
+        setStatus("No se pudo copiar automáticamente; seleccioná el texto del resumen.");
+      }
+    });
+
+    supplierInput.value = state.supplier || "";
+    remitoInput.value = state.remitoNumber || "";
+    initApiKey();
+    renderItems();
   </script>
 </body>
 </html>
