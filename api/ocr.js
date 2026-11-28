@@ -35,7 +35,7 @@ Reglas:
 - Si la cantidad no se entiende o no figura clara, poné 1.
 - No inventes renglones que no estén en la imagen.`;
 
-    const model = "gemini-2.5-flash-lite";
+    const model = "gemini-3.5-flash-lite";
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const response = await fetch(endpoint, {
