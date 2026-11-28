@@ -236,7 +236,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
+      min-width: 720px;
       font-size: 0.88rem;
     }
 
@@ -430,8 +430,9 @@
         border-radius: 12px;
         padding: 10px;
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(128px, 42%) 1fr 1fr;
         gap: 8px;
+        align-items: center;
       }
 
       tr.checked-row {
@@ -456,13 +457,11 @@
       }
 
       td.cell-status {
-        grid-column: 1 / -1;
+        grid-column: 1;
+        grid-row: 1 / 3;
+        align-self: stretch;
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        gap: 8px;
-        padding-bottom: 6px;
-        border-bottom: 1px solid #163b2c;
       }
 
       td.cell-status::before {
@@ -470,14 +469,39 @@
       }
 
       .arrive-btn {
-        flex: 1;
-        padding: 9px 12px;
-        font-size: 0.85rem;
+        width: 100%;
+        height: 100%;
+        min-height: 68px;
+        padding: 8px 10px;
+        font-size: 0.82rem;
+        border-radius: 10px;
       }
 
-      td.cell-desc,
+      td.cell-page {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      td.cell-code {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      td.cell-desc {
+        grid-column: 2 / 4;
+        grid-row: 2;
+      }
+
       td.cell-alias {
         grid-column: 1 / -1;
+      }
+
+      td.cell-ord {
+        grid-column: 1 / 3;
+      }
+
+      td.cell-rec {
+        grid-column: 3;
       }
 
       .qty-input {
@@ -563,14 +587,13 @@
         <table>
           <thead>
             <tr>
-              <th style="width:108px;">Estado</th>
-              <th style="width:58px;">Hoja</th>
-              <th style="width:105px;">Código</th>
+              <th style="width:118px;">Estado</th>
+              <th style="width:68px;">Hoja</th>
+              <th style="width:110px;">Código</th>
               <th>Descripción (Remito)</th>
               <th>ALIAS</th>
-              <th style="width:82px;">Pedida</th>
-              <th style="width:88px;">Recibida</th>
-              <th style="width:52px;"></th>
+              <th style="width:86px;">Pedida</th>
+              <th style="width:92px;">Recibida</th>
             </tr>
           </thead>
           <tbody id="itemsBody"></tbody>
@@ -960,7 +983,7 @@
       itemsBody.innerHTML = "";
       let visibleCount = 0;
 
-      state.items.forEach((item, index) => {
+      state.items.forEach((item) => {
         const isMatch = itemMatchesSearch(item, searchQuery);
         if (!isMatch) return;
         visibleCount++;
@@ -974,15 +997,13 @@
             <button type="button" class="arrive-btn ${item.checked ? "is-checked" : ""}" aria-pressed="${item.checked}">
               ${item.checked ? "✓ LLEGÓ" : "○ PENDIENTE"}
             </button>
-            <button type="button" class="btn-secondary del-btn" style="padding:6px 10px;" title="Eliminar">✕</button>
           </td>
-          <td data-label="Hoja"><input type="text" class="mini-input" value="H${item.page}" readonly style="width:68px; text-align:center;" /></td>
-          <td data-label="Código"><input type="text" class="mini-input code-in" value="${escapeAttr(item.code)}" placeholder="Código" /></td>
+          <td data-label="Hoja" class="cell-page"><input type="text" class="mini-input" value="H${item.page}" readonly style="text-align:center;" /></td>
+          <td data-label="Código" class="cell-code"><input type="text" class="mini-input code-in" value="${escapeAttr(item.code)}" placeholder="Código" /></td>
           <td data-label="Descripción" class="cell-desc"><input type="text" class="mini-input desc-in" value="${escapeAttr(item.rawText)}" placeholder="Descripción del remito" /></td>
           <td data-label="ALIAS" class="cell-alias"><input type="text" class="mini-input alias-input alias-in" value="${escapeAttr(item.alias)}" placeholder="Escribir ALIAS..." /></td>
-          <td data-label="Pedida"><input type="number" min="0" step="any" class="qty-input ord-in" value="${item.orderedQty}" /></td>
-          <td data-label="Recibida"><input type="number" min="0" step="any" class="qty-input rec-in" value="${item.receivedQty}" /></td>
-          <td class="cell-del-desktop" style="display:none;"></td>
+          <td data-label="Pedida" class="cell-ord"><input type="number" min="0" step="any" class="qty-input ord-in" value="${item.orderedQty}" /></td>
+          <td data-label="Recibida" class="cell-rec"><input type="number" min="0" step="any" class="qty-input rec-in" value="${item.receivedQty}" /></td>
         `;
 
         const arriveBtn = tr.querySelector(".arrive-btn");
@@ -991,7 +1012,6 @@
         const aliasIn = tr.querySelector(".alias-in");
         const ordIn = tr.querySelector(".ord-in");
         const recIn = tr.querySelector(".rec-in");
-        const delBtn = tr.querySelector(".del-btn");
 
         arriveBtn.addEventListener("click", () => {
           item.checked = !item.checked;
@@ -1037,12 +1057,6 @@
         recIn.addEventListener("input", () => {
           item.receivedQty = Math.max(0, Number(recIn.value) || 0);
           saveState();
-        });
-
-        delBtn.addEventListener("click", () => {
-          state.items.splice(index, 1);
-          saveState();
-          renderItems();
         });
 
         itemsBody.appendChild(tr);
