@@ -441,7 +441,10 @@
 
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-        <h2 style="margin:0; font-size:1.1rem; color:var(--accent-bright);">Resumen Final</h2>
+        <div>
+          <h2 style="margin:0; font-size:1.1rem; color:var(--accent-bright);">Resumen de Faltantes</h2>
+          <div class="hint" style="margin-top:2px;">Muestra únicamente los renglones no tildados o con diferencia de cantidad.</div>
+        </div>
         <button id="copySummaryBtn" class="btn-primary" type="button">Copiar Resumen</button>
       </div>
 
@@ -456,7 +459,7 @@
         </div>
         <div class="stat">
           <div id="statPending" class="num">0</div>
-          <div class="lbl">Pendientes</div>
+          <div class="lbl">Pendientes (faltó tildar)</div>
         </div>
         <div class="stat">
           <div id="statDiff" class="num">0</div>
@@ -464,7 +467,7 @@
         </div>
       </div>
 
-      <div id="summaryBox" class="resumen-text">Cargá un remito para ver el resumen final.</div>
+      <div id="summaryBox" class="resumen-text">Cargá un remito para ver los faltantes.</div>
     </div>
   </div>
 
@@ -929,28 +932,36 @@
       statDiff.textContent = diffs.length;
 
       if (!total) {
-        summaryBox.textContent = "Cargá un remito para ver el resumen final.";
+        summaryBox.textContent = "Cargá un remito para ver los faltantes.";
         return;
       }
+
+      const missingOrDiff = state.items.filter(
+        (i) => !i.checked || Number(i.orderedQty) !== Number(i.receivedQty)
+      );
 
       const sup = supplierInput.value.trim() || "(Sin proveedor)";
       const rem = remitoInput.value.trim() || "(Sin número)";
 
       const lines = [
-        `ANALISIS DE REMITOS`,
+        `FALTANTES / PENDIENTES - ANALISIS DE REMITOS`,
         `Proveedor: ${sup} | Remito: ${rem}`,
-        `Total renglones: ${total} | Llegaron: ${checkedCount} | Pendientes: ${pendingCount} | Diferencias cant.: ${diffs.length}`,
+        `Faltó tildar: ${pendingCount} | Diferencias cant.: ${diffs.length} | Total renglones: ${total}`,
         `----------------------------------------`,
       ];
 
-      state.items.forEach((it, idx) => {
-        const mark = it.checked ? "[LLEGÓ]" : "[PEND]";
-        const label = it.alias ? `ALIAS: ${it.alias} (${it.rawText || it.code})` : (it.rawText || it.code || "Sin descripción");
-        const diffNote = Number(it.orderedQty) !== Number(it.receivedQty)
-          ? ` | Pedida: ${it.orderedQty} / Recibida: ${it.receivedQty}`
-          : ` | Cant: ${it.receivedQty}`;
-        lines.push(`${idx + 1}. ${mark} ${it.code ? it.code + " - " : ""}${label}${diffNote}`);
-      });
+      if (!missingOrDiff.length) {
+        lines.push("Todo tildado y sin diferencias de cantidad. No hay faltantes.");
+      } else {
+        missingOrDiff.forEach((it, idx) => {
+          const reason = !it.checked ? "[NO TILDADO]" : "[DIF. CANTIDAD]";
+          const label = it.alias
+            ? `ALIAS: ${it.alias} (${it.rawText || it.code})`
+            : (it.rawText || it.code || "Sin descripción");
+          const qtyInfo = ` | Pedida: ${it.orderedQty} / Recibida: ${it.receivedQty}`;
+          lines.push(`${idx + 1}. ${reason} (H${it.page}) ${it.code ? it.code + " - " : ""}${label}${qtyInfo}`);
+        });
+      }
 
       summaryBox.textContent = lines.join("\n");
     }
@@ -971,7 +982,7 @@
     copySummaryBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(summaryBox.textContent);
-        setStatus("Resumen copiado al portapapeles.");
+        setStatus("Resumen de faltantes copiado al portapapeles.");
       } catch {
         setStatus("No se pudo copiar automáticamente; seleccioná el texto del resumen.");
       }
